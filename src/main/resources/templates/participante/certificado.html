@@ -6,6 +6,7 @@
 <main class="container">
     <div class="text-center mt-3 no-print">
         <button class="btn btn-success" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir</button>
+        <a class="btn btn-outline-success" th:href="@{/certificados/{id}/pdf(id=${cert.evento.id})}"><i class="bi bi-file-earmark-pdf"></i> Baixar PDF</a>
         <a class="btn btn-outline-secondary" th:href="@{/minhas-inscricoes}">Voltar</a>
     </div>
     <div class="certificado shadow-sm">
