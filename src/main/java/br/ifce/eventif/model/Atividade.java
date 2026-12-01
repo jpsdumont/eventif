@@ -42,7 +42,7 @@ public class Atividade {
     @OneToMany(mappedBy = "atividade", cascade = CascadeType.REMOVE)
     private List<Inscricao> inscricoes = new ArrayList<>();
 
-    protected Atividade() {}
+    public Atividade() {}
 
     public Long getId() { return id; }
     public String getTitulo() { return titulo; }

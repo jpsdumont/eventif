@@ -44,7 +44,7 @@ public class Evento {
     @OrderBy("inicio ASC")
     private List<Atividade> atividades = new ArrayList<>();
 
-    protected Evento() {}
+    public Evento() {}
 
     public boolean isDoOrganizador(String email) {
         return organizador != null && organizador.getEmail().equalsIgnoreCase(email);
