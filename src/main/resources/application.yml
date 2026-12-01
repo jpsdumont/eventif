@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/eventif}
+    username: ${DB_USER:eventif}
+    password: ${DB_PASSWORD:eventif}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate.format_sql: false
+  thymeleaf:
+    cache: false
+server:
+  port: ${PORT:8080}
+eventif:
+  admin:
+    email: ${ADMIN_EMAIL:admin@eventif.com}
+    senha: ${ADMIN_SENHA:admin123}
+  seed: ${SEED_ENABLED:true}
