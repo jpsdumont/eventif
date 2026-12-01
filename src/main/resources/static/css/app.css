@@ -1,0 +1,12 @@
+body { background: #f6f7f9; }
+.hero { background: linear-gradient(135deg, #198754, #0d6efd); color: #fff; }
+.card-evento { transition: transform .15s, box-shadow .15s; }
+.card-evento:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.12); }
+footer { color: #6c757d; }
+.certificado { background: #fff; border: 8px double #198754; padding: 3rem; max-width: 900px; margin: 2rem auto; text-align: center; }
+.certificado h1 { font-family: Georgia, serif; letter-spacing: .15rem; }
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  .certificado { margin: 0; border-width: 8px; }
+}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Categorias')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+<main class="container mt-4">
+    <h2 class="mb-3">Categorias</h2>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <table class="table align-middle bg-white shadow-sm">
+                <thead class="table-light"><tr><th>Nome</th><th class="text-end">Ações</th></tr></thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(categorias)}"><td colspan="2" class="text-center text-muted">Nenhuma categoria.</td></tr>
+                <tr th:each="c : ${categorias}">
+                    <td th:text="${c.nome}"></td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-secondary btn-sm" th:href="@{/admin/categorias/{id}/editar(id=${c.id})}">Editar</a>
+                        <form th:action="@{/admin/categorias/{id}/excluir(id=${c.id})}" method="post" class="d-inline"
+                              onsubmit="return confirm('Excluir esta categoria?')">
+                            <button class="btn btn-outline-danger btn-sm">Excluir</button></form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header" th:text="${categoriaId == null} ? 'Nova categoria' : 'Editar categoria'"></div>
+                <div class="card-body">
+                    <form th:action="${categoriaId == null} ? @{/admin/categorias} : @{/admin/categorias/{id}(id=${categoriaId})}"
+                          th:object="${form}" method="post" novalidate>
+                        <div th:replace="~{fragments/layout :: errosGlobais}"></div>
+                        <div class="mb-3"><label class="form-label" for="nome">Nome</label>
+                            <input class="form-control" th:field="*{nome}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{nome}"></div></div>
+                        <button class="btn btn-success" type="submit">Salvar</button>
+                        <a class="btn btn-outline-secondary" th:if="${categoriaId != null}" th:href="@{/admin/categorias}">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

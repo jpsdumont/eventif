@@ -29,6 +29,9 @@ public class SecurityConfig {
                 .requestMatchers("/", "/login", "/cadastro").permitAll()
                 // somente leitura é pública; inscrição/cancelamento ficam em /inscricoes/**
                 .requestMatchers(HttpMethod.GET, "/eventos/**").permitAll()
+                // matriz de acesso: só o participante se inscreve, vê inscrições e certificados (RS06)
+                .requestMatchers("/inscricoes/**", "/minhas-inscricoes", "/certificados/**")
+                    .hasAuthority(Perfil.PARTICIPANTE)
                 .requestMatchers("/organizador/**").hasAuthority(Perfil.ORGANIZADOR)
                 .requestMatchers("/admin/**").hasAuthority(Perfil.ADMIN)
                 .anyRequest().authenticated())

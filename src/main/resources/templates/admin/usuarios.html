@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuários')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+<main class="container mt-4">
+    <h2 class="mb-3">Usuários</h2>
+    <div class="table-responsive">
+        <table class="table align-middle bg-white shadow-sm">
+            <thead class="table-light"><tr><th>Nome</th><th>Email</th><th>Perfis</th><th class="text-end">Organizador</th></tr></thead>
+            <tbody>
+            <tr th:each="u : ${usuarios}">
+                <td th:text="${u.nome}"></td>
+                <td th:text="${u.email}"></td>
+                <td><span class="badge text-bg-secondary me-1" th:each="p : ${u.perfis}"
+                          th:text="${#strings.replace(p.nome, 'ROLE_', '')}"></span></td>
+                <td class="text-end">
+                    <th:block th:unless="${u.temPerfil('ROLE_ADMIN')}">
+                        <form th:if="${u.temPerfil('ROLE_ORGANIZADOR')}" th:action="@{/admin/usuarios/{id}/retirar(id=${u.id})}" method="post">
+                            <button class="btn btn-outline-danger btn-sm">Retirar perfil</button></form>
+                        <form th:unless="${u.temPerfil('ROLE_ORGANIZADOR')}" th:action="@{/admin/usuarios/{id}/conceder(id=${u.id})}" method="post">
+                            <button class="btn btn-outline-success btn-sm">Conceder perfil</button></form>
+                    </th:block>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Não encontrado')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container mt-5 text-center">
+    <h1 class="display-1 fw-bold text-success">404</h1>
+    <h3>Não encontrado</h3>
+    <p class="text-muted">O recurso solicitado não existe.</p>
+    <a class="btn btn-success" th:href="@{/}">Voltar para o início</a>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

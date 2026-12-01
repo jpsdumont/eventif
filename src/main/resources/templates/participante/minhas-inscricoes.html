@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Minhas inscrições')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+<main class="container mt-4">
+    <h2 class="mb-3">Minhas inscrições</h2>
+    <div class="alert alert-info" th:if="${#lists.isEmpty(inscricoes)}">
+        Você ainda não se inscreveu em nenhuma atividade. <a th:href="@{/}">Veja os eventos</a>.</div>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(inscricoes)}">
+        <table class="table align-middle bg-white shadow-sm">
+            <thead class="table-light"><tr>
+                <th>Evento</th><th>Atividade</th><th>Início</th><th>Situação</th><th>Presença</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="i : ${inscricoes}" th:with="a=${i.atividade}, ev=${i.atividade.evento}">
+                <td><a th:href="@{/eventos/{id}(id=${ev.id})}" th:text="${ev.titulo}"></a>
+                    <span class="badge text-bg-secondary ms-1" th:text="${ev.status.rotulo}"></span></td>
+                <td><span th:text="${a.titulo}"></span><br><small class="text-muted" th:text="${a.tipo.rotulo}"></small></td>
+                <td th:text="${#temporals.format(a.inicio, 'dd/MM/yyyy HH:mm')}"></td>
+                <td><span class="badge text-bg-warning" th:if="${i.listaEspera}">Lista de espera</span>
+                    <span class="badge text-bg-primary" th:unless="${i.listaEspera}">Confirmada</span></td>
+                <td>
+                    <span class="badge text-bg-success" th:if="${i.presente}"><i class="bi bi-check-lg"></i> Presente</span>
+                    <span class="badge text-bg-light text-dark border" th:unless="${i.presente}">Não registrada</span>
+                </td>
+                <td class="text-end">
+                    <a class="btn btn-outline-success btn-sm" th:if="${ev.status.name() == 'ENCERRADO' and i.presente}"
+                       th:href="@{/certificados/{id}(id=${ev.id})}"><i class="bi bi-award"></i> Certificado</a>
+                    <form th:if="${#temporals.createNow().isBefore(a.inicio)}"
+                          th:action="@{/inscricoes/{id}/cancelar(id=${i.id})}" method="post" class="d-inline"
+                          onsubmit="return confirm('Cancelar esta inscrição?')">
+                        <button class="btn btn-outline-danger btn-sm">Cancelar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

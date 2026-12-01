@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Certificado')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="text-center mt-3 no-print">
+        <button class="btn btn-success" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir</button>
+        <a class="btn btn-outline-secondary" th:href="@{/minhas-inscricoes}">Voltar</a>
+    </div>
+    <div class="certificado shadow-sm">
+        <p class="text-uppercase text-muted mb-1">Instituto Federal do Ceará</p>
+        <h1 class="mb-4">CERTIFICADO</h1>
+        <p class="fs-5">Certificamos que</p>
+        <h2 class="mb-4" th:text="${cert.participante}"></h2>
+        <p class="fs-5">participou do evento
+            <strong th:text="${cert.evento.titulo}"></strong>, realizado de
+            <span th:text="${#temporals.format(cert.evento.dataInicio, 'dd/MM/yyyy')}"></span> a
+            <span th:text="${#temporals.format(cert.evento.dataFim, 'dd/MM/yyyy')}"></span>
+            em <span th:text="${cert.evento.local}"></span>,
+            com carga horária total de <strong th:text="${cert.totalHoras} + ' horas'"></strong>.</p>
+        <table class="table table-sm mt-4 text-start">
+            <thead><tr><th>Atividade com presença</th><th>Tipo</th><th class="text-end">Carga horária</th></tr></thead>
+            <tbody>
+            <tr th:each="i : ${cert.atividadesComPresenca}">
+                <td th:text="${i.atividade.titulo}"></td>
+                <td th:text="${i.atividade.tipo.rotulo}"></td>
+                <td class="text-end" th:text="${i.atividade.cargaHoraria} + ' h'"></td>
+            </tr>
+            </tbody>
+            <tfoot><tr><th colspan="2">Total</th><th class="text-end" th:text="${cert.totalHoras} + ' h'"></th></tr></tfoot>
+        </table>
+        <p class="text-muted mt-4 mb-0">Organizador: <span th:text="${cert.evento.organizador.nome}"></span></p>
+    </div>
+</main>
+</body>
+</html>

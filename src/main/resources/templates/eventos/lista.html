@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Eventos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<section class="hero py-5 no-print">
+    <div class="container">
+        <h1 class="fw-bold">Eventos acadêmicos</h1>
+        <p class="lead mb-0">Encontre semanas de curso, congressos e jornadas e inscreva-se nas atividades.</p>
+    </div>
+</section>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="container mt-4">
+    <form method="get" th:action="@{/}" class="row g-2 align-items-end mb-4">
+        <div class="col-md-4">
+            <label class="form-label" for="categoria">Filtrar por categoria</label>
+            <select class="form-select" id="categoria" name="categoria" onchange="this.form.submit()">
+                <option value="">Todas as categorias</option>
+                <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nome}"
+                        th:selected="${c.id == categoriaId}"></option>
+            </select>
+        </div>
+        <div class="col-auto"><noscript><button class="btn btn-success">Filtrar</button></noscript></div>
+    </form>
+
+    <div class="alert alert-info" th:if="${eventos.empty}">Nenhum evento publicado no momento.</div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4" th:each="e : ${eventos.content}">
+            <div class="card card-evento h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <span class="badge text-bg-success align-self-start mb-2" th:text="${e.categoria.nome}"></span>
+                    <h5 class="card-title" th:text="${e.titulo}"></h5>
+                    <p class="card-text text-muted small flex-grow-1"
+                       th:text="${#strings.abbreviate(e.descricao, 120)}"></p>
+                    <div class="small mb-3">
+                        <div><i class="bi bi-calendar3"></i>
+                            <span th:text="${#temporals.format(e.dataInicio, 'dd/MM/yyyy')}"></span> a
+                            <span th:text="${#temporals.format(e.dataFim, 'dd/MM/yyyy')}"></span></div>
+                        <div><i class="bi bi-geo-alt"></i> <span th:text="${e.local}"></span></div>
+                    </div>
+                    <a class="btn btn-outline-success" th:href="@{/eventos/{id}(id=${e.id})}">Ver detalhes</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="mt-4" th:if="${eventos.totalPages > 1}">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${eventos.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/(pagina=${eventos.number - 1}, categoria=${categoriaId})}">Anterior</a></li>
+            <li class="page-item" th:each="p : ${#numbers.sequence(0, eventos.totalPages - 1)}"
+                th:classappend="${p == eventos.number} ? 'active'">
+                <a class="page-link" th:href="@{/(pagina=${p}, categoria=${categoriaId})}" th:text="${p + 1}"></a></li>
+            <li class="page-item" th:classappend="${eventos.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/(pagina=${eventos.number + 1}, categoria=${categoriaId})}">Próxima</a></li>
+        </ul>
+    </nav>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

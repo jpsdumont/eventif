@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${detalhe.evento.titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="container mt-4" th:with="ev=${detalhe.evento}">
+    <a th:href="@{/}" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Voltar aos eventos</a>
+
+    <div class="card shadow-sm mt-3">
+        <div class="card-body">
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                <span class="badge text-bg-success" th:text="${ev.categoria.nome}"></span>
+                <span class="badge text-bg-secondary" th:text="${ev.status.rotulo}"></span>
+            </div>
+            <h2 th:text="${ev.titulo}"></h2>
+            <p class="text-muted" th:text="${ev.descricao}"></p>
+            <div><i class="bi bi-calendar3"></i>
+                <span th:text="${#temporals.format(ev.dataInicio, 'dd/MM/yyyy')}"></span> a
+                <span th:text="${#temporals.format(ev.dataFim, 'dd/MM/yyyy')}"></span></div>
+            <div><i class="bi bi-geo-alt"></i> <span th:text="${ev.local}"></span></div>
+            <div><i class="bi bi-person-badge"></i> Organizador: <span th:text="${ev.organizador.nome}"></span></div>
+
+            <div class="mt-3" th:if="${ev.status.name() == 'ENCERRADO'}" sec:authorize="hasAuthority('ROLE_PARTICIPANTE')">
+                <a class="btn btn-success" th:href="@{/certificados/{id}(id=${ev.id})}">
+                    <i class="bi bi-award"></i> Emitir meu certificado</a>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mt-4">Atividades</h4>
+    <div class="alert alert-info" th:if="${#lists.isEmpty(detalhe.atividades)}">Este evento ainda não tem atividades.</div>
+
+    <div class="table-responsive" th:unless="${#lists.isEmpty(detalhe.atividades)}">
+        <table class="table table-hover align-middle bg-white shadow-sm">
+            <thead class="table-light">
+            <tr><th>Atividade</th><th>Tipo</th><th>Quando</th><th>Carga</th><th>Vagas restantes</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="v : ${detalhe.atividades}" th:with="a=${v.atividade}">
+                <td><strong th:text="${a.titulo}"></strong><br>
+                    <small class="text-muted" th:text="${a.ministrante}"></small></td>
+                <td th:text="${a.tipo.rotulo}"></td>
+                <td><small><span th:text="${#temporals.format(a.inicio, 'dd/MM/yyyy HH:mm')}"></span><br>
+                    até <span th:text="${#temporals.format(a.fim, 'dd/MM/yyyy HH:mm')}"></span></small></td>
+                <td><span th:text="${a.cargaHoraria}"></span> h</td>
+                <td>
+                    <span class="badge" th:classappend="${v.esgotada} ? 'text-bg-danger' : 'text-bg-success'"
+                          th:text="${v.esgotada} ? 'Esgotadas' : ${v.restantes} + ' de ' + ${a.vagas}"></span>
+                    <div class="small text-muted" th:if="${v.naEspera > 0}"
+                         th:text="${v.naEspera} + ' na lista de espera'"></div>
+                </td>
+                <td class="text-end" sec:authorize="hasAuthority('ROLE_PARTICIPANTE')">
+                    <th:block th:if="${ev.status.name() == 'PUBLICADO'}">
+                        <th:block th:if="${v.minhaInscricao != null}">
+                            <span class="badge text-bg-warning me-1" th:if="${v.minhaInscricao.listaEspera}">Na lista de espera</span>
+                            <span class="badge text-bg-primary me-1" th:unless="${v.minhaInscricao.listaEspera}">Inscrito</span>
+                            <form th:action="@{/inscricoes/{id}/cancelar(id=${v.minhaInscricao.id})}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Cancelar esta inscrição?')">
+                                <input type="hidden" name="eventoId" th:value="${ev.id}">
+                                <button class="btn btn-outline-danger btn-sm">Cancelar</button>
+                            </form>
+                        </th:block>
+                        <form th:if="${v.minhaInscricao == null}" th:action="@{/inscricoes/atividade/{id}(id=${a.id})}"
+                              method="post" class="d-inline">
+                            <input type="hidden" name="eventoId" th:value="${ev.id}">
+                            <input type="hidden" name="listaEspera" th:value="${v.esgotada}">
+                            <button class="btn btn-sm" th:classappend="${v.esgotada} ? 'btn-outline-warning' : 'btn-success'"
+                                    th:text="${v.esgotada} ? 'Entrar na lista de espera' : 'Inscrever-se'"></button>
+                        </form>
+                    </th:block>
+                </td>
+                <td class="text-end" sec:authorize="!hasAuthority('ROLE_PARTICIPANTE')"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="alert alert-secondary" sec:authorize="!isAuthenticated()">
+        Para se inscrever, <a th:href="@{/login}">entre</a> ou <a th:href="@{/cadastro}">crie sua conta</a>.
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

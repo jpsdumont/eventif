@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Atividades')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+<main class="container mt-4">
+    <a th:href="@{/organizador/eventos}" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Meus eventos</a>
+    <h2 class="mt-2" th:text="'Atividades: ' + ${evento.titulo}"></h2>
+    <p class="text-muted">Período do evento:
+        <span th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')}"></span> a
+        <span th:text="${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}"></span>
+        &middot; <span class="badge text-bg-secondary" th:text="${evento.status.rotulo}"></span></p>
+
+    <div class="table-responsive mb-4">
+        <table class="table align-middle bg-white shadow-sm">
+            <thead class="table-light"><tr><th>Atividade</th><th>Tipo</th><th>Horário</th><th>Carga</th><th>Vagas</th><th class="text-end">Ações</th></tr></thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(atividades)}"><td colspan="6" class="text-center text-muted">Nenhuma atividade cadastrada.</td></tr>
+            <tr th:each="a : ${atividades}">
+                <td><strong th:text="${a.titulo}"></strong><br><small class="text-muted" th:text="${a.ministrante}"></small></td>
+                <td th:text="${a.tipo.rotulo}"></td>
+                <td><small><span th:text="${#temporals.format(a.inicio, 'dd/MM/yyyy HH:mm')}"></span><br>
+                    até <span th:text="${#temporals.format(a.fim, 'dd/MM/yyyy HH:mm')}"></span></small></td>
+                <td th:text="${a.cargaHoraria} + ' h'"></td>
+                <td th:text="${a.vagas}"></td>
+                <td class="text-end">
+                    <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                        <a class="btn btn-outline-primary btn-sm" th:href="@{/organizador/atividades/{id}/inscritos(id=${a.id})}">Inscritos e presença</a>
+                        <a class="btn btn-outline-secondary btn-sm" th:if="${evento.status.name() != 'ENCERRADO'}"
+                           th:href="@{/organizador/atividades/{id}/editar(id=${a.id})}">Editar</a>
+                        <form th:action="@{/organizador/atividades/{id}/excluir(id=${a.id})}" method="post"
+                              onsubmit="return confirm('Excluir esta atividade?')">
+                            <button class="btn btn-outline-danger btn-sm">Excluir</button></form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card shadow-sm" th:if="${evento.status.name() != 'ENCERRADO'}">
+        <div class="card-header" th:text="${atividadeId == null} ? 'Nova atividade' : 'Editar atividade'"></div>
+        <div class="card-body">
+            <form th:action="${atividadeId == null} ? @{/organizador/eventos/{id}/atividades(id=${evento.id})} : @{/organizador/atividades/{id}(id=${atividadeId})}"
+                  th:object="${form}" method="post" novalidate>
+                <div th:replace="~{fragments/layout :: errosGlobais}"></div>
+                <div class="row">
+                    <div class="col-md-6 mb-3"><label class="form-label" for="titulo">Título</label>
+                        <input class="form-control" th:field="*{titulo}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{titulo}"></div></div>
+                    <div class="col-md-3 mb-3"><label class="form-label" for="tipo">Tipo</label>
+                        <select class="form-select" th:field="*{tipo}" th:errorclass="is-invalid">
+                            <option value="">Selecione...</option>
+                            <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.rotulo}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{tipo}"></div></div>
+                    <div class="col-md-3 mb-3"><label class="form-label" for="ministrante">Ministrante</label>
+                        <input class="form-control" th:field="*{ministrante}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{ministrante}"></div></div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 mb-3"><label class="form-label" for="inicio">Início</label>
+                        <input class="form-control" type="datetime-local" th:field="*{inicio}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{inicio}"></div></div>
+                    <div class="col-md-3 mb-3"><label class="form-label" for="fim">Fim</label>
+                        <input class="form-control" type="datetime-local" th:field="*{fim}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{fim}"></div></div>
+                    <div class="col-md-3 mb-3"><label class="form-label" for="cargaHoraria">Carga horária (h)</label>
+                        <input class="form-control" type="number" min="1" th:field="*{cargaHoraria}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{cargaHoraria}"></div></div>
+                    <div class="col-md-3 mb-3"><label class="form-label" for="vagas">Vagas</label>
+                        <input class="form-control" type="number" min="1" th:field="*{vagas}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{vagas}"></div></div>
+                </div>
+                <button class="btn btn-success" type="submit">Salvar atividade</button>
+                <a class="btn btn-outline-secondary" th:if="${atividadeId != null}"
+                   th:href="@{/organizador/eventos/{id}/atividades(id=${evento.id})}">Cancelar edição</a>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>
