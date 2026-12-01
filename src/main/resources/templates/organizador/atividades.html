@@ -39,6 +39,11 @@
         </table>
     </div>
 
+    <div th:object="${form}" th:if="${evento.status.name() == 'ENCERRADO'}">
+        <div th:replace="~{fragments/layout :: errosGlobais}"></div>
+        <div class="alert alert-secondary">Evento encerrado: as atividades não podem mais ser alteradas.</div>
+    </div>
+
     <div class="card shadow-sm" th:if="${evento.status.name() != 'ENCERRADO'}">
         <div class="card-header" th:text="${atividadeId == null} ? 'Nova atividade' : 'Editar atividade'"></div>
         <div class="card-body">
