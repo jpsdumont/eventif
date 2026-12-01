@@ -58,4 +58,6 @@ public interface InscricaoRepository extends JpaRepository<Inscricao, Long> {
     List<Long> findIdsAtividadesDoUsuarioNoEvento(@Param("usuarioId") Long usuarioId, @Param("eventoId") Long eventoId);
 
     boolean existsByAtividadeId(Long atividadeId);
+
+    boolean existsByAtividadeEventoId(Long eventoId);
 }
