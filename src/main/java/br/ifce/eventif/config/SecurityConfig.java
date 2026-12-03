@@ -37,7 +37,9 @@ public class SecurityConfig {
                 .anyRequest().authenticated())
             .formLogin(form -> form
                 .loginPage("/login")
-                .defaultSuccessUrl("/", false)
+                // true: ignora a "requisição salva" (ex.: favicon.ico pedido pelo navegador após o logout),
+                // que levava o usuário a uma página 404 logo depois de entrar
+                .defaultSuccessUrl("/", true)
                 .failureUrl("/login?erro")
                 .permitAll())
             .logout(logout -> logout
