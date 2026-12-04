@@ -11,7 +11,9 @@ Sistema web para divulgar eventos acadêmicos, receber inscrições em atividade
 
 ## Vídeo explicativo
 
-> Link: _(adicionar o link do YouTube/Drive aqui)_
+> Parte 1: https://drive.google.com/file/d/1INmgrMzhNOxyjIXSZJ6P_9gohPScGC4n/view?usp=sharing
+>
+> Parte 2: https://drive.google.com/file/d/1lQeDKVWHOhZ5rezXjuJVX2oDlcfz6-ug/view?usp=sharing
 
 ## Tecnologias
 
